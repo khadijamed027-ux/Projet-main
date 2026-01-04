@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Réservations{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Mes Réservations</h2>
+
+    {% if mes_reservations %}
+        <table class="table table-hover table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Ressource</th>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in mes_reservations %}
+                <tr>
+                    <td>{{ res.id_ressource.nom_ressource }}</td>
+                    <td>{{ res.date_debut|date:"d/m/Y" }}</td>
+                    <td>{{ res.date_fin|date:"d/m/Y" }}</td>
+                    <td class="text-success"><strong>{{ res.montant_total }} MRU</strong></td>
+                    <td>
+                        {% if res.statut == 'EN_ATTENTE' %}
+                            <span class="badge bg-warning text-dark">En attente</span>
+                        {% elif res.statut == 'CONFIRMEE' %}
+                            <span class="badge bg-success">Confirmée</span>
+                        {% else %}
+                            <span class="badge bg-danger">Annulée</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if res.statut == 'EN_ATTENTE' %}
+                            <a href="{% url 'gestion_reservation:annuler_reservation' res.id %}" 
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')">
+                                Annuler
+                            </a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="text-muted">Aucune réservation pour le moment.</p>
+    {% endif %}
+</div>
+{% endblock %}

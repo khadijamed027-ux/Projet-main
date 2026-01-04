@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Ressources Disponibles{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Ressources Disponibles</h2>
+    
+    {% if ressources %}
+        <table class="table table-striped table-bordered mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nom</th>
+                    <th>Type</th>
+                    <th>Tarif (MRU)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ressource in ressources %}
+                <tr>
+                    <td>{{ ressource.nom_ressource }}</td>
+                    <td>{{ ressource.type_ressource }}</td>
+                    <td>{{ ressource.montant }}</td>
+                    <td>
+                        <!-- Lien vers la page de réservation -->
+                        <a href="{% url 'gestion_reservation:reserver' ressource.id_ressource %}" class="btn btn-sm btn-primary">
+                            Réserver
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-warning mt-3">
+            Aucune ressource disponible pour le moment.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

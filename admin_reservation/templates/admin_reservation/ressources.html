@@ -1,0 +1,81 @@
+<div class="container mt-5">
+    <!-- Card pour le tableau -->
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white">
+            <h3 class="mb-0"><i class="bi bi-box-seam"></i> Gestion des ressources</h3>
+            <a href="{% url 'admin_reservation:ajouter_ressource' %}" class="btn btn-success d-flex align-items-center">
+                <i class="bi bi-plus-circle me-1"></i> Ajouter une ressource
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover table-sm align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Montant</th>
+                            <th scope="col">Disponible</th>
+                            <th scope="col" class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if ressources %}
+                            {% for r in ressources %}
+                            <tr class="align-middle">
+                                <td>{{ r.id_ressource }}</td>
+                                <td>{{ r.nom_ressource }}</td>
+                                <td>{{ r.type_ressource }}</td>
+                                <td><span class="badge bg-info text-dark fw-bold">{{ r.montant|floatformat:2 }} MRU</span></td>
+                                <td>
+                                    {% if r.disponible %}
+                                        <span class="badge bg-success fw-bold"><i class="bi bi-check-circle"></i> Oui</span>
+                                    {% else %}
+                                        <span class="badge bg-danger fw-bold"><i class="bi bi-x-circle"></i> Non</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <a href="{% url 'admin_reservation:modifier_ressource' r.id_ressource %}" 
+                                       class="btn btn-sm btn-warning d-flex align-items-center justify-content-center me-1">
+                                        <i class="bi bi-pencil-square me-1"></i> Modifier
+                                    </a>
+                                    <a href="{% url 'admin_reservation:supprimer_ressource' r.id_ressource %}" 
+                                       class="btn btn-sm btn-danger d-flex align-items-center justify-content-center"
+                                       onclick="return confirm('Voulez-vous vraiment supprimer cette ressource ?');">
+                                        <i class="bi bi-trash me-1"></i> Supprimer
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Aucune ressource trouvée.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer text-end">
+            <a href="{% url 'admin_reservation:admin_dashboard' %}" class="btn btn-outline-secondary d-flex align-items-center justify-content-center">
+                <i class="bi bi-arrow-left-circle me-1"></i> Retour au dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Styles personnalisés -->
+<style>
+    /* Hover effet sur les lignes */
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.1);
+        transition: background-color 0.3s;
+        cursor: pointer;
+    }
+
+    /* Espacement pour icônes dans les boutons */
+    .btn i {
+        margin-right: 4px;
+    }
+</style>

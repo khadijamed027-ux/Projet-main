@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f7f9fc;
+            padding: 30px;
+        }
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .dashboard-links a {
+            display: inline-block;
+            margin-right: 15px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Dashboard Admin</h2>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-3 text-center">
+                    <div class="card-title">Total réservations</div>
+                    <div class="card-value">{{ total_reservations }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 text-center">
+                    <div class="card-title">Réservations confirmées</div>
+                    <div class="card-value">{{ reservations_confirmees }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 text-center">
+                    <div class="card-title">Réservations en attente</div>
+                    <div class="card-value">{{ reservations_en_attente }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 text-center">
+                    <div class="card-title">Montant total</div>
+                    <div class="card-value">{{ total_montant }} MRU</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 text-center">
+                    <div class="card-title">Ressources disponibles</div>
+                    <div class="card-value">{{ ressources_disponibles }}</div>
+                </div>
+            </div>
+
+              <!-- Barre d'actions du dashboard -->
+    
+        </div>
+
+        <div class="dashboard-links mt-4">
+            <a href="{% url 'admin_reservation:admin_reservations' %}" class="btn btn-primary">Voir toutes les réservations</a>
+            <a href="{% url 'admin_reservation:admin_ressources' %}" class="btn btn-secondary">Gérer les ressources</a>
+            <a href="{% url 'admin_reservation:admin_logout' %}" class="btn btn-danger">
+                <i class="bi bi-box-arrow-right"></i> Déconnexion
+            </a>
+        </div>
+    </div>
+
+  
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
