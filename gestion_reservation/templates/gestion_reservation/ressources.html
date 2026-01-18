@@ -13,7 +13,7 @@
                     <th>Nom</th>
                     <th>Type</th>
                     <th>Tarif (MRU)</th>
-                    <th>Action</th>
+                    
                 </tr>
             </thead>
             <tbody>
@@ -22,12 +22,7 @@
                     <td>{{ ressource.nom_ressource }}</td>
                     <td>{{ ressource.type_ressource }}</td>
                     <td>{{ ressource.montant }}</td>
-                    <td>
-                        <!-- Lien vers la page de réservation -->
-                        <a href="{% url 'gestion_reservation:reserver' ressource.id_ressource %}" class="btn btn-sm btn-primary">
-                            Réserver
-                        </a>
-                    </td>
+                    
                 </tr>
                 {% endfor %}
             </tbody>

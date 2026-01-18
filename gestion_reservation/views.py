@@ -1,10 +1,14 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Sum, Count
-from .models import Reservation, Ressource
+from .models import Reservation, Ressource, Utilisateur
 from datetime import date, datetime
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404
+from django.contrib.auth.models import User
+from gestion_reservation.models import Ressource
+from django.utils import timezone
 def index(request):
     # Récupérer toutes les réservations
     reservations = Reservation.objects.all().select_related('id_ressource', 'id_user')
@@ -53,23 +57,11 @@ def index(request):
     
     return render(request, 'index.html', context)
 
-@login_required
-def mes_reservations(request):
-    """Vue pour voir ses propres réservations"""
-    reservations = Reservation.objects.filter(
-        id_user=request.user
-    ).select_related('id_ressource')
-    
-    context = {
-        'mes_reservations': reservations,
-        'total_montant': sum(res.montant_total for res in reservations),
-    }
-    
-    return render(request, 'gestion_reservation/mes_reservations.html', context)
+
 
 @login_required
 def creer_reservation(request):
-    # Récupérer toutes les ressources
+    # Récupérer les ressources disponibles
     ressources = Ressource.objects.filter(disponible=1)
 
     if request.method == 'POST':
@@ -96,32 +88,34 @@ def creer_reservation(request):
             messages.error(request, "La date de fin doit être postérieure ou égale à la date de début.")
             return render(request, 'gestion_reservation/creer_reservation.html', {'ressources': ressources})
 
-        # Vérifier que la ressource existe
+        # Vérifier que la ressource existe et est disponible
         try:
             ressource = Ressource.objects.get(pk=id_ressource, disponible=1)
         except Ressource.DoesNotExist:
-            messages.error(request, "Ressource invalide.")
+            messages.error(request, "Ressource invalide ou non disponible.")
             return render(request, 'gestion_reservation/creer_reservation.html', {'ressources': ressources})
 
-        # Vérifier que la ressource est disponible
-        if not ressource.disponible:
-            messages.error(request, f"La ressource '{ressource.nom_ressource}' n’est pas disponible.")
-            return render(request, 'gestion_reservation/creer_reservation.html', {'ressources': ressources})
+        # ✅ S'assurer que l'utilisateur existe dans la table Oracle (optionnel)
+        # Créé seulement si nécessaire, sinon on continue avec request.user
+        oracle_user, created = Utilisateur.objects.get_or_create(
+            id_user=request.user.id,
+            defaults={
+                'nom': request.user.first_name or 'Inconnu',
+                'prenom': request.user.last_name or 'Inconnu',
+                'email': request.user.email or 'inconnu@example.com',
+                'role': 'UTILISATEUR'
+            }
+        )
 
         # Créer la réservation
         reservation = Reservation(
-            id_user=request.user,
+            id_user=request.user,  # ← Toujours le User Django
             id_ressource=ressource,
             date_debut=date_debut,
             date_fin=date_fin,
             statut=statut
         )
-
-        try:
-            reservation.save()
-        except ValidationError as e:
-            messages.error(request, e.messages)
-            return render(request, 'gestion_reservation/creer_reservation.html', {'ressources': ressources})
+        reservation.save()
 
         # Mettre la ressource en indisponible après réservation
         ressource.disponible = 0
@@ -130,14 +124,28 @@ def creer_reservation(request):
         messages.success(request, f"Réservation confirmée pour la ressource '{ressource.nom_ressource}'.")
         return redirect('gestion_reservation:mes_reservations')
 
-    # GET : afficher le formulaire avec toutes les ressources
+    # GET : afficher le formulaire
     return render(request, 'gestion_reservation/creer_reservation.html', {'ressources': ressources})
+
+
+@login_required
+def mes_reservations(request):
+    """Afficher uniquement les réservations du user connecté"""
+    # Utiliser request.user directement car Reservation.id_user est un User
+    reservations = Reservation.objects.filter(id_user=request.user).select_related('id_ressource')
+
+    context = {
+        'mes_reservations': reservations,
+        'total_montant': sum(res.montant_total for res in reservations),
+    }
+    
+    return render(request, 'gestion_reservation/mes_reservations.html', context)
 
 
 @login_required
 def annuler_reservation(request, reservation_id):
     # On récupère la réservation de l'utilisateur
-    reservation = get_object_or_404(Reservation, id=reservation_id, id_user=request.user)
+    reservation = get_object_or_404(Reservation, id_reservation=reservation_id, id_user=request.user)
 
     # Vérifier si la réservation est en attente
     if reservation.statut != 'EN_ATTENTE':
@@ -160,17 +168,7 @@ def consulter_ressources(request):
     return render(request, 'gestion_reservation/ressources.html', {'ressources': ressources})
 
 
-def reserver(request, ressource_id):
-    ressource = get_object_or_404(Ressource, id=ressource_id)
-    
-    if request.method == 'POST':
-        # Exemple : créer une réservation
-        Reservation.objects.create(
-            utilisateur=request.user,
-            ressource=ressource,
-            date_debut=request.POST.get('date_debut'),
-            date_fin=request.POST.get('date_fin')
-        )
-        return redirect('gestion_reservation:mes_reservations')
-    
-    return render(request, 'gestion_reservation/reserver.html', {'ressource': ressource})    
+def reserver(request):
+    ressources_disponibles = Ressource.objects.filter(disponible=1, etat='DISPONIBLE')
+    return render(request, "ressources.html", {"ressources": ressources_disponibles})
+

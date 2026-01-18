@@ -36,7 +36,7 @@
                     </td>
                     <td>
                         {% if res.statut == 'EN_ATTENTE' %}
-                            <a href="{% url 'gestion_reservation:annuler_reservation' res.id %}" 
+                            <a href="{% url 'gestion_reservation:annuler_reservation' res.id_reservation %}" 
                                class="btn btn-sm btn-outline-danger"
                                onclick="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')">
                                 Annuler

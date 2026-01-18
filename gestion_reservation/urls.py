@@ -11,7 +11,6 @@ urlpatterns = [
     path('ressources/', views.consulter_ressources, name='consulter_ressources'),
     
     
-    # <-- Ajout de cette ligne -->
-    path('reserver/<int:ressource_id>/', views.reserver, name='reserver'),
+   
 
 ]

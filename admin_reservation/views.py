@@ -82,26 +82,28 @@ def admin_ressources(request):
 # Ajouter une ressource
 @admin_required
 def ajouter_ressource(request):
-    if request.method == 'POST':
-        nom = request.POST.get('nom')
-        type_r = request.POST.get('type')
-        montant = request.POST.get('montant')
-        disponible = 1
+    if request.method == "POST":
+        nom = request.POST.get("nom")
+        type_res = request.POST.get("type")
+        montant = request.POST.get("montant")
 
-        if not nom or not type_r or not montant:
+        if not (nom and type_res and montant):
             messages.error(request, "Tous les champs sont obligatoires.")
-            return render(request, 'admin_reservation/ajouter_ressource.html')
+            return redirect('admin_reservation:ajouter_ressource')
 
-        Ressource.objects.create(
+        # Créer la ressource dans Oracle
+        ressource = Ressource.objects.create(
             nom_ressource=nom,
-            type_ressource=type_r,
-            montant=montant,
-            disponible=disponible
+            type_ressource=type_res,
+            montant=float(montant),
+            etat='DISPONIBLE',
+            disponible=1
         )
-        messages.success(request, f"Ressource '{nom}' ajoutée avec succès.")
+
+        messages.success(request, "Ressource ajoutée avec succès dans Oracle !")
         return redirect('admin_reservation:admin_ressources')
 
-    return render(request, 'admin_reservation/ajouter_ressource.html')
+    return render(request, "admin_reservation/ajouter_ressource.html")
 
 # Modifier une ressource
 @admin_required

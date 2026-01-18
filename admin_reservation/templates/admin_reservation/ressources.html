@@ -1,81 +1,277 @@
-<div class="container mt-5">
-    <!-- Card pour le tableau -->
-    <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white">
-            <h3 class="mb-0"><i class="bi bi-box-seam"></i> Gestion des ressources</h3>
-            <a href="{% url 'admin_reservation:ajouter_ressource' %}" class="btn btn-success d-flex align-items-center">
-                <i class="bi bi-plus-circle me-1"></i> Ajouter une ressource
-            </a>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestion des ressources</title>
+  
+  <!-- Bootstrap 5 + Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary:    #3b82f6;
+      --primary-dark:#2563eb;
+      --success:    #10b981;
+      --info:       #0ea5e9;
+      --warning:    #f59e0b;
+      --danger:     #ef4444;
+      --gray-50:    #f9fafb;
+      --gray-100:   #f3f4f6;
+      --gray-200:   #e5e7eb;
+      --gray-600:   #4b5563;
+      --gray-900:   #111827;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .bg-gradient-header {
+      background: linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(248,250,252,0.94) 100%);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-bottom: 1px solid rgba(226,232,240,0.7) !important;
+    }
+
+    .shadow-xl {
+      box-shadow: 0 20px 40px -12px rgba(0,0,0,0.12), 0 8px 16px -8px rgba(0,0,0,0.08) !important;
+    }
+
+    .shadow-primary-hover:hover {
+      box-shadow: 0 12px 32px -8px rgba(59,130,246,0.35) !important;
+    }
+
+    .icon-ring {
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .icon-ring:hover {
+      transform: scale(1.08);
+    }
+
+    .table-modern thead th {
+      background: var(--gray-50);
+      color: #64748b;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid var(--gray-200);
+      text-transform: uppercase;
+      font-size: 0.8125rem;
+    }
+
+    .table-modern tbody tr {
+      transition: all 0.22s ease;
+    }
+
+    .hover-lift:hover {
+      background-color: rgba(248,250,252,0.88);
+      transform: translateY(-1px);
+    }
+
+    .resource-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+    }
+
+    .hover-lift:hover .resource-icon {
+      transform: scale(1.12);
+    }
+
+    .btn-hover-lift:hover {
+      transform: translateY(-1.5px);
+    }
+
+    .empty-state-container {
+      padding: 5rem 1rem;
+    }
+
+    .empty-icon-circle {
+      width: 120px;
+      height: 120px;
+      background: var(--gray-100);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .fs-7 { font-size: 0.8125rem; }
+    .letter-spacing-1 { letter-spacing: 0.05em; }
+    .text-muted-emphasis { color: #6b7280 !important; }
+    .text-gray-900 { color: var(--gray-900) !important; }
+
+    @media (max-width: 992px) {
+      .card-header { padding-left: 2rem !important; padding-right: 2rem !important; }
+    }
+
+    @media (max-width: 768px) {
+      .card-header { 
+        flex-direction: column; 
+        gap: 1.75rem; 
+        text-align: center; 
+      }
+      .empty-state-container { padding: 4rem 1rem; }
+    }
+
+    @media (max-width: 576px) {
+      .d-flex.gap-2 { 
+        flex-direction: column; 
+        gap: 0.75rem !important; 
+      }
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container mt-5 mb-5">
+  <!-- Card principale -->
+  <div class="card border-0 shadow-xl rounded-4 overflow-hidden bg-white">
+    <!-- En-tête -->
+    <div class="card-header d-flex justify-content-between align-items-center px-5 py-4 bg-gradient-header border-0 position-relative">
+      <div class="d-flex align-items-center gap-4">
+        <div class="icon-ring bg-primary bg-opacity-15 p-3 rounded-circle">
+          <i class="bi bi-cube fs-3 text-primary"></i>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-striped table-bordered table-hover table-sm align-middle mb-0">
-                    <thead class="table-dark">
-                        <tr>
-                            <th scope="col">ID</th>
-                            <th scope="col">Nom</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Montant</th>
-                            <th scope="col">Disponible</th>
-                            <th scope="col" class="text-center">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if ressources %}
-                            {% for r in ressources %}
-                            <tr class="align-middle">
-                                <td>{{ r.id_ressource }}</td>
-                                <td>{{ r.nom_ressource }}</td>
-                                <td>{{ r.type_ressource }}</td>
-                                <td><span class="badge bg-info text-dark fw-bold">{{ r.montant|floatformat:2 }} MRU</span></td>
-                                <td>
-                                    {% if r.disponible %}
-                                        <span class="badge bg-success fw-bold"><i class="bi bi-check-circle"></i> Oui</span>
-                                    {% else %}
-                                        <span class="badge bg-danger fw-bold"><i class="bi bi-x-circle"></i> Non</span>
-                                    {% endif %}
-                                </td>
-                                <td class="text-center">
-                                    <a href="{% url 'admin_reservation:modifier_ressource' r.id_ressource %}" 
-                                       class="btn btn-sm btn-warning d-flex align-items-center justify-content-center me-1">
-                                        <i class="bi bi-pencil-square me-1"></i> Modifier
-                                    </a>
-                                    <a href="{% url 'admin_reservation:supprimer_ressource' r.id_ressource %}" 
-                                       class="btn btn-sm btn-danger d-flex align-items-center justify-content-center"
-                                       onclick="return confirm('Voulez-vous vraiment supprimer cette ressource ?');">
-                                        <i class="bi bi-trash me-1"></i> Supprimer
-                                    </a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        {% else %}
-                        <tr>
-                            <td colspan="6" class="text-center text-muted">Aucune ressource trouvée.</td>
-                        </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
+        <div>
+          <h2 class="mb-1 fw-bold text-gray-900 fs-3">Gestion des ressources</h2>
+          <div class="text-muted fs-6 opacity-75 d-flex align-items-center gap-2">
+            <i class="bi bi-grid-3x3-gap-fill small"></i>
+            Liste complète des ressources disponibles
+          </div>
         </div>
-        <div class="card-footer text-end">
-            <a href="{% url 'admin_reservation:admin_dashboard' %}" class="btn btn-outline-secondary d-flex align-items-center justify-content-center">
-                <i class="bi bi-arrow-left-circle me-1"></i> Retour au dashboard
-            </a>
-        </div>
+      </div>
+
+      <a href="{% url 'admin_reservation:ajouter_ressource' %}"
+         class="btn btn-primary px-4 py-2.5 rounded-pill d-flex align-items-center gap-2 shadow-primary-hover">
+        <i class="bi bi-plus-lg"></i>
+        Nouvelle ressource
+      </a>
     </div>
+
+    <!-- Corps -->
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-borderless align-middle mb-0 table-modern">
+          <thead>
+            <tr>
+              
+              <th class="py-4">Nom</th>
+              <th class="py-4">Type</th>
+              <th class="py-4">Montant</th>
+              <th class="py-4">Statut</th>
+              <th class="text-end py-4 pe-5">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <!-- Exemple de lignes (à remplacer par ton boucle Django) -->
+            {% if ressources %}
+              {% for r in ressources %}
+              <tr class="hover-lift border-bottom border-light-subtle">
+
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="resource-icon bg-primary bg-opacity-10 p-2.5 rounded-3">
+                      <i class="bi bi-box text-primary"></i>
+                    </div>
+                    <span class="fw-medium text-dark">{{ r.nom_ressource }}</span>
+                  </div>
+                </td>
+                <td class="text-muted-emphasis">{{ r.type_ressource }}</td>
+                <!-- Colonne Montant avec nouvelle icône -->
+                <td>
+                <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 fs-7 fw-medium">
+                    <i class="bi bi-cash"></i>
+                    {{ r.montant|floatformat:2 }} MRU
+                </span>
+                </td>
+                <td>
+                  {% if r.disponible %}
+                    <span class="badge bg-success-subtle text-success-emphasis px-3 py-2 fs-7 fw-medium">
+                      <i class="bi bi-check-circle-fill me-1"></i> Disponible
+                    </span>
+                  {% else %}
+                    <span class="badge bg-danger-subtle text-danger-emphasis px-3 py-2 fs-7 fw-medium">
+                      <i class="bi bi-x-circle-fill me-1"></i> Indisponible
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="text-end pe-5">
+                  <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'admin_reservation:modifier_ressource' r.id_ressource %}"
+                       class="btn btn-sm btn-outline-warning rounded-pill px-3 d-flex align-items-center gap-1 btn-hover-lift">
+                      <i class="bi bi-pencil"></i>
+                      <span class="d-none d-md-inline">Modifier</span>
+                    </a>
+                    <a href="{% url 'admin_reservation:supprimer_ressource' r.id_ressource %}"
+                       class="btn btn-sm btn-outline-danger rounded-pill px-3 d-flex align-items-center gap-1 btn-hover-lift"
+                       onclick="return confirm('Voulez-vous vraiment supprimer cette ressource ?');">
+                      <i class="bi bi-trash"></i>
+                      <span class="d-none d-md-inline">Supprimer</span>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+            <!-- État vide -->
+            <tr>
+              <td colspan="6" class="text-center py-8">
+                <div class="empty-state-container">
+                  <div class="empty-icon-circle mb-4">
+                    <i class="bi bi-inbox text-muted opacity-40" style="font-size: 3.8rem;"></i>
+                  </div>
+                  <h4 class="text-muted fw-medium mb-3">Aucune ressource pour le moment</h4>
+                  <p class="text-muted opacity-75 mb-4">Commencez par ajouter votre première ressource</p>
+                  <a href="{% url 'admin_reservation:ajouter_ressource' %}"
+                     class="btn btn-primary rounded-pill px-5 py-2.5 shadow-primary-hover">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Ajouter une ressource
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="card-footer bg-transparent border-top border-light-subtle py-4 px-5">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="text-muted fs-7 d-flex align-items-center gap-2">
+          <i class="bi bi-grid-3x3-gap-fill"></i>
+          <span>Total :</span>
+          <strong class="text-dark">{{ ressources|length }}</strong>
+          <span>ressource(s)</span>
+        </div>
+        <a href="{% url 'admin_reservation:admin_dashboard' %}"
+           class="btn btn-outline-secondary rounded-pill px-4 py-2 d-flex align-items-center gap-2">
+          <i class="bi bi-arrow-left"></i>
+          Retour au dashboard
+        </a>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- Styles personnalisés -->
-<style>
-    /* Hover effet sur les lignes */
-    .table-hover tbody tr:hover {
-        background-color: rgba(0, 123, 255, 0.1);
-        transition: background-color 0.3s;
-        cursor: pointer;
-    }
-
-    /* Espacement pour icônes dans les boutons */
-    .btn i {
-        margin-right: 4px;
-    }
-</style>
+<!-- Bootstrap JS (optionnel) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
